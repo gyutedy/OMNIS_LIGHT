@@ -114,7 +114,7 @@ def webhook():
 
     @api.post("/tg")
     async def tg(request: Request):
-        expected = CONFIG.get("tg_webhook_secret", "")
+        expected = await CONFIG.get.aio("tg_webhook_secret", "")
         if expected and request.headers.get("x-telegram-bot-api-secret-token", "") != expected:
             return JSONResponse({"ok": False}, status_code=403)
         data = await request.json()
@@ -122,6 +122,7 @@ def webhook():
         user = message.get("from") or {}
         uid = int(user.get("id", 0))
         text = message.get("text", "")
+        print(f"TG_UPDATE chat_id={uid} username={user.get('username')} text={text!r}", flush=True)
         if not _allowed(uid):
             return {"ok": True}
         handle(text, int(message.get("chat", {}).get("id", uid)))
